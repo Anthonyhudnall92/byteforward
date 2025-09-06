@@ -10,6 +10,7 @@ function initializeApp() {
   initMobileNavigation()
   initSmoothScrolling()
   initContactForm()
+  initFileUpload()
   initScrollAnimations()
   initSecurityGrid()
   initNavbarScrollEffect()
@@ -86,6 +87,14 @@ function initContactForm() {
         }
       })
 
+      // Validate file upload if present
+      const fileInput = this.querySelector('input[type="file"]')
+      if (fileInput && fileInput.files.length > 0) {
+        if (!validateFileUpload(fileInput.files[0])) {
+          isFormValid = false
+        }
+      }
+
       if (!isFormValid) {
         e.preventDefault()
         return false
@@ -95,7 +104,7 @@ function initContactForm() {
       const submitButton = this.querySelector('button[type="submit"]')
       submitButton.textContent = 'Sending...'
       submitButton.disabled = true
-      
+
       // Allow form to submit normally to Formspree
       // Formspree will handle the redirect to thank-you page
     })
@@ -116,6 +125,170 @@ function initContactForm() {
   }
 }
 
+// File Upload Initialization
+function initFileUpload() {
+  const fileInput = document.querySelector('#document-upload')
+  const fileLabel = document.querySelector('.file-label')
+
+  if (fileInput && fileLabel) {
+    // File input change handler
+    fileInput.addEventListener('change', handleFileSelection)
+
+    // Drag and drop handlers
+    fileLabel.addEventListener('dragover', handleDragOver)
+    fileLabel.addEventListener('dragleave', handleDragLeave)
+    fileLabel.addEventListener('drop', handleFileDrop)
+
+    // Prevent default drag behaviors on the document
+    document.addEventListener('dragover', preventDefaults)
+    document.addEventListener('drop', preventDefaults)
+  }
+}
+
+// Handle file selection
+function handleFileSelection(e) {
+  const file = e.target.files[0]
+  if (file) {
+    processFile(file)
+  }
+}
+
+// Handle drag over
+function handleDragOver(e) {
+  preventDefaults(e)
+  this.classList.add('drag-over')
+}
+
+// Handle drag leave
+function handleDragLeave(e) {
+  preventDefaults(e)
+  this.classList.remove('drag-over')
+}
+
+// Handle file drop
+function handleFileDrop(e) {
+  preventDefaults(e)
+  this.classList.remove('drag-over')
+
+  const dt = e.dataTransfer
+  const files = dt.files
+
+  if (files.length > 0) {
+    const fileInput = document.querySelector('#document-upload')
+    fileInput.files = files
+    processFile(files[0])
+  }
+}
+
+// Prevent default behaviors
+function preventDefaults(e) {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+// Process uploaded file
+function processFile(file) {
+  const uploadContainer = document.querySelector('.file-upload-container')
+
+  // Remove any existing file preview
+  const existingPreview = uploadContainer.querySelector('.file-preview')
+  if (existingPreview) {
+    existingPreview.remove()
+  }
+
+  // Validate file
+  if (!validateFileUpload(file)) {
+    return
+  }
+
+  // Show success status
+  showFileStatus('success', `Selected: ${file.name} (${formatFileSize(file.size)})`)
+
+  // Create file preview
+  createFilePreview(file, uploadContainer)
+}
+
+// Validate file upload
+function validateFileUpload(file) {
+  const maxSize = 5 * 1024 * 1024 // 5MB
+  const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'image/jpeg', 'image/jpg', 'image/png']
+
+  // Check file size
+  if (file.size > maxSize) {
+    showFileStatus('error', 'File size must be less than 5MB')
+    return false
+  }
+
+  // Check file type
+  if (!allowedTypes.includes(file.type)) {
+    const extension = file.name.split('.').pop().toLowerCase()
+    const allowedExtensions = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png']
+
+    if (!allowedExtensions.includes(extension)) {
+      showFileStatus('error', 'Invalid file type. Please upload PDF, DOC, DOCX, TXT, or image files.')
+      return false
+    }
+  }
+
+  return true
+}
+
+// Show file status
+function showFileStatus(type, message) {
+  const fileStatus = document.querySelector('.file-status')
+  if (fileStatus) {
+    fileStatus.className = `file-status ${type}`
+    fileStatus.textContent = message
+  }
+}
+
+// Create file preview
+function createFilePreview(file, container) {
+  const preview = document.createElement('div')
+  preview.className = 'file-preview'
+
+  preview.innerHTML = `
+    <svg class="file-preview-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+      <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/>
+      <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/>
+      <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <div class="file-preview-info">
+      <div class="file-preview-name">${file.name}</div>
+      <div class="file-preview-size">${formatFileSize(file.size)}</div>
+    </div>
+    <button type="button" class="file-remove" title="Remove file">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+        <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+  `
+
+  // Add remove functionality
+  const removeButton = preview.querySelector('.file-remove')
+  removeButton.addEventListener('click', () => {
+    const fileInput = document.querySelector('#document-upload')
+    fileInput.value = ''
+    preview.remove()
+    showFileStatus('', '')
+  })
+
+  container.appendChild(preview)
+}
+
+// Format file size
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 Bytes'
+
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`
+}
+
 // Form Validation
 function validateField(field) {
   const value = field.value.trim()
@@ -128,25 +301,28 @@ function validateField(field) {
   removeErrorMessage(field)
 
   switch (fieldName) {
-  case 'name':
+  case 'name': {
     if (value.length < 2) {
       isValid = false
       errorMessage = 'Name must be at least 2 characters long.'
     }
     break
-  case 'email':
+  }
+  case 'email': {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(value)) {
       isValid = false
       errorMessage = 'Please enter a valid email address.'
     }
     break
-  case 'message':
+  }
+  case 'message': {
     if (value.length < 10) {
       isValid = false
       errorMessage = 'Message must be at least 10 characters long.'
     }
     break
+  }
   }
 
   if (!isValid) {
@@ -178,64 +354,6 @@ function removeErrorMessage(field) {
   }
 }
 
-// Handle Form Submission
-function handleFormSubmission(form) {
-  const inputs = form.querySelectorAll('input[required], textarea[required]')
-  let isFormValid = true
-
-  // Validate all required fields
-  inputs.forEach(input => {
-    if (!validateField(input)) {
-      isFormValid = false
-    }
-  })
-
-  if (isFormValid) {
-    // Show loading state
-    const submitButton = form.querySelector('button[type="submit"]')
-    const originalText = submitButton.textContent
-    submitButton.textContent = 'Sending...'
-    submitButton.disabled = true
-
-    // Simulate form submission (replace with actual API call)
-    setTimeout(() => {
-      showSuccessMessage()
-      form.reset()
-      submitButton.textContent = originalText
-      submitButton.disabled = false
-    }, 2000)
-  }
-}
-
-// Show Success Message
-function showSuccessMessage() {
-  const message = document.createElement('div')
-  message.className = 'success-message'
-  message.innerHTML = `
-        <div style="
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
-            color: #ffffff;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            font-weight: 500;
-            z-index: 10000;
-            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
-            animation: slideInRight 0.5s ease-out;
-        ">
-            ✅ Message sent successfully! We'll get back to you soon.
-        </div>
-    `
-
-  document.body.appendChild(message)
-
-  // Remove message after 5 seconds
-  setTimeout(() => {
-    message.remove()
-  }, 5000)
-}
 
 // Scroll Animations
 function initScrollAnimations() {
@@ -268,8 +386,6 @@ function initSecurityGrid() {
   const gridItems = document.querySelectorAll('.grid-item')
 
   if (gridItems.length > 0) {
-    const currentIndex = 0
-
     setInterval(() => {
       // Remove active class from all items
       gridItems.forEach(item => item.classList.remove('active'))
@@ -316,31 +432,6 @@ function initNavbarScrollEffect() {
   })
 }
 
-// Utility Functions
-function debounce(func, wait) {
-  let timeout
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout)
-      func(...args)
-    }
-    clearTimeout(timeout)
-    timeout = setTimeout(later, wait)
-  }
-}
-
-function throttle(func, limit) {
-  let inThrottle
-  return function() {
-    const args = arguments
-    const context = this
-    if (!inThrottle) {
-      func.apply(context, args)
-      inThrottle = true
-      setTimeout(() => inThrottle = false, limit)
-    }
-  }
-}
 
 // Add CSS animations
 const style = document.createElement('style')
