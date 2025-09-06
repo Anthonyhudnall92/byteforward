@@ -29,6 +29,10 @@ export default defineConfig({
       }
     },
     rollupOptions: {
+      input: {
+        main: 'index.html',
+        'thank-you': 'thank-you.html'
+      },
       output: {
         manualChunks: {
           vendor: ['wrangler']
