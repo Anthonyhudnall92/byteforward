@@ -234,10 +234,13 @@
                         </div>
                     </div>
                 </div>
-                <form class="contact-form" method="POST" action="https://formspree.io/f/xvgbpndg">
+                <form class="contact-form" method="POST" action="https://formsubmit.co/Anthony.hudnall@gmail.com" enctype="multipart/form-data">
                     <input type="hidden" name="_subject" value="New Contact Form Submission - ByteForward" />
                     <input type="hidden" name="_next" value="https://anthonyhudnall92.github.io/byteforward/thank-you.html" />
+                    <input type="hidden" name="_template" value="table" />
                     <input type="hidden" name="_captcha" value="false" />
+                    <!-- Honeypot field to reduce spam (real users leave this empty) -->
+                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                     <div class="form-group">
                         <input type="text" name="name" placeholder="Your Name" required>
                     </div>
