@@ -218,7 +218,7 @@
                         </div>
                         <div>
                             <h4>Phone</h4>
-                            <p>+1 ‪(786) 496-2138‬</p>
+                            <p>+1 (448) 777-2302</p>
                         </div>
                     </div>
                     <div class="contact-item">
@@ -233,11 +233,21 @@
                             <p>Miami, FL</p>
                         </div>
                     </div>
+                    <div class="contact-qr">
+                        <img src="assets/qr-code.png" alt="QR code linking to byte-forward.com" class="qr-image" width="160" height="160" loading="lazy">
+                        <div class="qr-caption">
+                            <h4>Scan to visit us</h4>
+                            <p>Point your phone camera here to open byte-forward.com</p>
+                        </div>
+                    </div>
                 </div>
-                <form class="contact-form" method="POST" action="https://formspree.io/f/xvgbpndg">
+                <form class="contact-form" method="POST" action="https://formsubmit.co/Anthony.hudnall@gmail.com" enctype="multipart/form-data">
                     <input type="hidden" name="_subject" value="New Contact Form Submission - ByteForward" />
                     <input type="hidden" name="_next" value="https://anthonyhudnall92.github.io/byteforward/thank-you.html" />
+                    <input type="hidden" name="_template" value="table" />
                     <input type="hidden" name="_captcha" value="false" />
+                    <!-- Honeypot field to reduce spam (real users leave this empty) -->
+                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
                     <div class="form-group">
                         <input type="text" name="name" placeholder="Your Name" required>
                     </div>

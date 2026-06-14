@@ -75,7 +75,7 @@ function initContactForm() {
   const contactForm = document.querySelector('.contact-form')
 
   if (contactForm) {
-    // For Formspree, we validate first then allow submission
+    // Validate first, then allow the form to submit to the form backend
     contactForm.addEventListener('submit', function(e) {
       const inputs = this.querySelectorAll('input[required], textarea[required]')
       let isFormValid = true
@@ -105,8 +105,8 @@ function initContactForm() {
       submitButton.textContent = 'Sending...'
       submitButton.disabled = true
 
-      // Allow form to submit normally to Formspree
-      // Formspree will handle the redirect to thank-you page
+      // Allow form to submit normally to the form backend (FormSubmit)
+      // FormSubmit will handle the redirect to the thank-you page via _next
     })
 
     // Add real-time validation

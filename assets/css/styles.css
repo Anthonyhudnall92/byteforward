@@ -509,6 +509,30 @@ p {
     margin: 0;
 }
 
+.contact-qr {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.qr-image {
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 8px;
+    flex-shrink: 0;
+}
+
+.qr-caption h4 {
+    margin-bottom: 0.5rem;
+}
+
+.qr-caption p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+}
+
 .contact-form {
     background: var(--bg-card);
     padding: 2rem;
